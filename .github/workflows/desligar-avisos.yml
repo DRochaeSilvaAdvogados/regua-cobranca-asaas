@@ -1,0 +1,21 @@
+name: Desligar avisos do Asaas
+
+on:
+  workflow_dispatch:
+    inputs:
+      aplicar:
+        description: 'sim para aplicar; qualquer outro valor só simula'
+        default: 'nao'
+
+jobs:
+  desligar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node desligar-avisos.js
+        env:
+          APLICAR: ${{ github.event.inputs.aplicar }}
+          ASAAS_API_KEY: ${{ secrets.ASAAS_API_KEY }}
