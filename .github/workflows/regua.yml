@@ -19,6 +19,12 @@ jobs:
         with:
           node-version: '22'
       - run: node teste.js
+      # Clientes novos no Asaas vêm com os avisos padrão ligados: desliga antes de enviar
+      - run: node desligar-avisos.js
+        if: ${{ (github.event.inputs.modo || vars.MODO) == 'producao' }}
+        env:
+          APLICAR: sim
+          ASAAS_API_KEY: ${{ secrets.ASAAS_API_KEY }}
       - run: node enviar.js
         env:
           MODO: ${{ github.event.inputs.modo || vars.MODO || 'simular' }}
