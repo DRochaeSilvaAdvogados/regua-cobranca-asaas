@@ -75,6 +75,8 @@ async function enviarWhatsApp(m) {
   if (!r.ok) throw new Error(`WhatsApp ${r.status} ${await r.text()}`);
 }
 
+const rotulo = (d) => (d < 0 ? `${-d} dias antes do vencimento` : d === 0 ? 'vence hoje' : `${d} dias de atraso`);
+
 async function main() {
   if (!env.ASAAS_API_KEY) throw new Error('Falta ASAAS_API_KEY');
   const hoje = env.HOJE || hojeSaoPaulo();
@@ -88,6 +90,7 @@ async function main() {
   console.log(`${cobrancas.length} cobranças em aberto no período, ${msgs.length} mensagens para hoje.`);
 
   const linhas = [];
+  const linksWhats = [];
   let falhas = 0;
   for (const m of msgs) {
     let st = 'simulado';
@@ -96,15 +99,31 @@ async function main() {
         if (m.canal === 'email') {
           if (!env.BREVO_API_KEY) { st = 'pulado (sem BREVO_API_KEY)'; } else { await enviarEmail(m); st = 'enviado'; }
         } else if (m.canal === 'whatsapp') {
-          if (!env.WHATSAPP_TOKEN) { st = 'pulado (sem WHATSAPP_TOKEN)'; } else { await enviarWhatsApp(m); st = 'enviado'; }
+          if (env.WHATSAPP_TOKEN) { await enviarWhatsApp(m); st = 'enviado'; }
+          else { linksWhats.push(m); st = 'na lista de links'; }
         }
-      } catch (e) { st = 'FALHOU: ' + e.message; falhas++; }
+      } catch (e) { st = 'FALHOU: ' + e.message.replace(/\s+/g, ' '); falhas++; }
     }
     const linha = `| ${m.cliente} | ${m.valor} | ${m.vencimento} | D${m.ponto >= 0 ? '+' : ''}${m.ponto} | ${m.canal} | ${st} |`;
     linhas.push(linha);
     console.log(linha);
     if (MODO === 'simular') console.log(`    para: ${m.para}${m.assunto ? `\n    assunto: ${m.assunto}` : ''}\n    ${m.texto}\n`);
   }
+  // Sem API do WhatsApp: manda ao escritório um e-mail com um link por mensagem,
+  // que abre a conversa no WhatsApp já com o texto pronto.
+  if (linksWhats.length && env.BREVO_API_KEY) {
+    const itens = linksWhats.map((m) =>
+      `${m.cliente} (${m.valor}, venc. ${m.vencimento}, ${rotulo(m.ponto)}):\nhttps://wa.me/${m.para}?text=${encodeURIComponent(m.texto)}`);
+    try {
+      await enviarEmail({
+        para: env.TESTE_EMAIL || REMETENTE,
+        assunto: `WhatsApp de cobrança do dia: ${linksWhats.length} mensagem(ns)`,
+        texto: `Clique em cada link para abrir a conversa no WhatsApp com o texto pronto e aperte enviar.\n\n${itens.join('\n\n')}`,
+      });
+      console.log(`E-mail com ${linksWhats.length} links de WhatsApp enviado ao escritório.`);
+    } catch (e) { console.error('Falha no e-mail de links: ' + e.message); falhas++; }
+  }
+
   if (env.GITHUB_STEP_SUMMARY) {
     require('fs').appendFileSync(env.GITHUB_STEP_SUMMARY,
       `## Régua de ${hoje} (${MODO})\n\n| Cliente | Valor | Vencimento | Ponto | Canal | Situação |\n| --- | --- | --- | --- | --- | --- |\n${linhas.join('\n')}\n`);
