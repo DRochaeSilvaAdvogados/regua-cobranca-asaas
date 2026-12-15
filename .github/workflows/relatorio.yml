@@ -1,0 +1,21 @@
+name: Relatório de inadimplência
+
+on:
+  schedule:
+    # segundas-feiras, 12:00 UTC = 9h em Brasília
+    - cron: '0 12 * * 1'
+  workflow_dispatch:
+
+jobs:
+  relatorio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node relatorio.js
+        env:
+          ASAAS_API_KEY: ${{ secrets.ASAAS_API_KEY }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          EMAIL_REMETENTE: ${{ vars.EMAIL_REMETENTE }}
