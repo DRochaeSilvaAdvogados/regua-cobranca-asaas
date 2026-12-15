@@ -119,6 +119,13 @@ function nomeTratamento(cli) {
   return titulo(nome.split(/\s+/)[0]);
 }
 
+// "Honorários advocatícios. " -> "honorários advocatícios"
+function limparDescricao(d) {
+  const t = String(d || '').trim().replace(/[\s.,;]+$/, '');
+  if (!t) return 'honorários advocatícios';
+  return t.charAt(0).toLowerCase() + t.slice(1);
+}
+
 // Data de hoje no fuso de São Paulo, formato AAAA-MM-DD
 function hojeSaoPaulo(agora = new Date()) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(agora);
@@ -164,7 +171,7 @@ function montarMensagens(cobrancas, hoje = hojeSaoPaulo(), modoTeste = null) {
       nome: nomeTratamento(cli),
       valor: realBR(cob.value),
       vencimento: dataBR(cob.dueDate),
-      descricao: cob.description || 'honorários advocatícios',
+      descricao: limparDescricao(cob.description),
       link: cob.invoiceUrl || cob.bankSlipUrl,
     };
     const t = TEXTOS[String(ponto.dias)](c);
