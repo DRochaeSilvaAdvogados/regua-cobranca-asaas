@@ -100,13 +100,13 @@ async function main() {
         }
       } catch (e) { st = 'FALHOU: ' + e.message; falhas++; }
     }
-    const linha = `| ${m.cobrancaId} | D${m.ponto >= 0 ? '+' : ''}${m.ponto} | ${m.canal} | ${st} |`;
+    const linha = `| ${m.cliente} | ${m.valor} | ${m.vencimento} | D${m.ponto >= 0 ? '+' : ''}${m.ponto} | ${m.canal} | ${st} |`;
     linhas.push(linha);
     console.log(linha);
   }
   if (env.GITHUB_STEP_SUMMARY) {
     require('fs').appendFileSync(env.GITHUB_STEP_SUMMARY,
-      `## Régua de ${hoje} (${MODO})\n\n| Cobrança | Ponto | Canal | Situação |\n| --- | --- | --- | --- |\n${linhas.join('\n')}\n`);
+      `## Régua de ${hoje} (${MODO})\n\n| Cliente | Valor | Vencimento | Ponto | Canal | Situação |\n| --- | --- | --- | --- | --- | --- |\n${linhas.join('\n')}\n`);
   }
   if (falhas) { console.error(`${falhas} envios falharam.`); process.exitCode = 1; }
 }

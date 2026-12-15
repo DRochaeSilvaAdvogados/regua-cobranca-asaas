@@ -154,7 +154,7 @@ function montarMensagens(cobrancas, hoje = hojeSaoPaulo(), modoTeste = null) {
       link: cob.invoiceUrl || cob.bankSlipUrl,
     };
     const t = TEXTOS[String(ponto.dias)](c);
-    const base = { cobrancaId: cob.id, ponto: ponto.dias };
+    const base = { cobrancaId: cob.id, ponto: ponto.dias, cliente: (cob.cliente || {}).name || '', valor: c.valor, vencimento: c.vencimento };
     if (modoTeste) { cli.email = modoTeste.email; cli.mobilePhone = modoTeste.celular; }
     if (ponto.email && cli.email) saida.push({ ...base, canal: 'email', para: cli.email, assunto: t.assunto, texto: t.email });
     const cel = celularE164(cli.mobilePhone);
