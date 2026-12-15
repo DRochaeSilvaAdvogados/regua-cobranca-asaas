@@ -1,0 +1,31 @@
+name: Régua de cobrança
+
+on:
+  schedule:
+    # 12:00 UTC = 9h em Brasília, de segunda a sexta
+    - cron: '0 12 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'simular, teste ou producao'
+        default: 'simular'
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node teste.js
+      - run: node enviar.js
+        env:
+          MODO: ${{ github.event.inputs.modo || vars.MODO || 'simular' }}
+          ASAAS_API_KEY: ${{ secrets.ASAAS_API_KEY }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          WHATSAPP_TOKEN: ${{ secrets.WHATSAPP_TOKEN }}
+          WHATSAPP_PHONE_ID: ${{ secrets.WHATSAPP_PHONE_ID }}
+          EMAIL_REMETENTE: ${{ vars.EMAIL_REMETENTE }}
+          TESTE_EMAIL: ${{ vars.TESTE_EMAIL }}
+          TESTE_CELULAR: ${{ vars.TESTE_CELULAR }}
