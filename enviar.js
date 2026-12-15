@@ -103,6 +103,7 @@ async function main() {
     const linha = `| ${m.cliente} | ${m.valor} | ${m.vencimento} | D${m.ponto >= 0 ? '+' : ''}${m.ponto} | ${m.canal} | ${st} |`;
     linhas.push(linha);
     console.log(linha);
+    if (MODO === 'simular') console.log(`    para: ${m.para}${m.assunto ? `\n    assunto: ${m.assunto}` : ''}\n    ${m.texto}\n`);
   }
   if (env.GITHUB_STEP_SUMMARY) {
     require('fs').appendFileSync(env.GITHUB_STEP_SUMMARY,
