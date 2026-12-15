@@ -105,6 +105,20 @@ const dataBR = (iso) => iso.split('-').reverse().join('/');
 const realBR = (v) => 'R$ ' + Number(v).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const soDigitos = (s) => String(s || '').replace(/\D/g, '');
 
+// Nome para a saudação: primeiro nome da pessoa física; nome completo da empresa (CNPJ).
+// O Asaas costuma guardar nomes em maiúsculas, então ajusta para "Maria" / "Nova Maq Compra e Venda ... Ltda".
+const MINUSCULAS = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'em']);
+function titulo(txt) {
+  return txt.toLowerCase().split(/\s+/).filter(Boolean)
+    .map((w, i) => (i > 0 && MINUSCULAS.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
+}
+function nomeTratamento(cli) {
+  const nome = String(cli.name || '').trim();
+  if (!nome) return 'cliente';
+  if (soDigitos(cli.cpfCnpj).length === 14) return titulo(nome);
+  return titulo(nome.split(/\s+/)[0]);
+}
+
 // Data de hoje no fuso de São Paulo, formato AAAA-MM-DD
 function hojeSaoPaulo(agora = new Date()) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(agora);
@@ -147,7 +161,7 @@ function montarMensagens(cobrancas, hoje = hojeSaoPaulo(), modoTeste = null) {
     if (ponto.dias <= 0 && cob.status !== 'PENDING') continue;
 
     const c = {
-      nome: (cli.name || '').trim().split(/\s+/)[0] || 'cliente',
+      nome: nomeTratamento(cli),
       valor: realBR(cob.value),
       vencimento: dataBR(cob.dueDate),
       descricao: cob.description || 'honorários advocatícios',
@@ -176,5 +190,5 @@ function periodoBusca(hoje = hojeSaoPaulo()) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { PONTOS, TEXTOS, TEMPLATES_WHATSAPP, montarMensagens, periodoBusca, datasCobertas, hojeSaoPaulo, celularE164, realBR };
+  module.exports = { nomeTratamento, PONTOS, TEXTOS, TEMPLATES_WHATSAPP, montarMensagens, periodoBusca, datasCobertas, hojeSaoPaulo, celularE164, realBR };
 }

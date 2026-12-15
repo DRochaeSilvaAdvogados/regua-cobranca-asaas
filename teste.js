@@ -33,3 +33,6 @@ console.log(r.periodoBusca('2026-12-21'), r.hojeSaoPaulo());
 console.log('OK');
 const tm = r.montarMensagens([mk('b','PENDING','2026-12-16')], '2026-12-16', {email:'contato@teste.com', celular:'(19) 99648-4714'});
 console.log(tm.map(x=>x.para)); assert.ok(tm.every(x=>x.para==='contato@teste.com'||x.para==='5519996484714'));
+assert.strictEqual(r.nomeTratamento({name:'MARIA DILMA DE SOUZA', cpfCnpj:'12345678901'}), 'Maria');
+assert.strictEqual(r.nomeTratamento({name:'NOVA MAQ COMPRA E VENDA DE MAQUINA LTDA', cpfCnpj:'12.345.678/0001-90'}), 'Nova Maq Compra e Venda de Maquina Ltda');
+console.log('OK nomes');
